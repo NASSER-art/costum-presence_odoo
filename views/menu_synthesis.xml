@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Vue: Synthèse mensuelle (Liste)
+    ════════════════════════════════════════════════════════════ -->
+    <record id="view_custom_presence_monthly_list" model="ir.ui.view">
+        <field name="name">custom.presence.monthly.list</field>
+        <field name="model">custom.presence.monthly</field>
+        <field name="arch" type="xml">
+            <tree string="Synthèse mensuelle"
+                  create="False"
+                  decoration-danger="is_under_hours == True"
+                  decoration-success="is_under_hours == False and theoretical_hours &gt; 0">
+                <field name="employee_id"/>
+                <field name="month_name" string="Période"/>
+                <field name="month" invisible="1"/>
+                <field name="year" invisible="1"/>
+                <field name="resource_calendar_id" string="Plan de travail"/>
+                <field name="record_count" string="Pointages"/>
+                <field name="total_days" string="Jours trav."/>
+                <field name="total_hours" widget="float_time" string="Total Heures"/>
+                <field name="theoretical_hours" widget="float_time" string="Heures Théo."/>
+                <field name="hours_diff" widget="float_time" string="Différence"/>
+                <field name="is_under_hours" invisible="1"/>
+                <field name="avg_hours_per_day" widget="float_time" string="Moy. / jour" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Vue: Synthèse mensuelle (Formulaire)
+    ════════════════════════════════════════════════════════════ -->
+    <record id="view_custom_presence_monthly_form" model="ir.ui.view">
+        <field name="name">custom.presence.monthly.form</field>
+        <field name="model">custom.presence.monthly</field>
+        <field name="arch" type="xml">
+            <form string="Synthèse mensuelle" create="False">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="display_name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Identification">
+                            <field name="employee_id" readonly="1"/>
+                            <field name="month_name" readonly="1"/>
+                            <field name="month" readonly="1"/>
+                            <field name="year" readonly="1"/>
+                            <field name="resource_calendar_id" readonly="1"/>
+                         
+                        </group>
+                        <group string="Statistiques">
+                            <field name="record_count" readonly="1"/>
+                            <field name="total_days" readonly="1"/>
+                            <field name="avg_hours_per_day"
+                                   widget="float_time"
+                                   readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Comparaison Réel vs Théorique">
+                        <group>
+                            <field name="total_hours"
+                                   widget="float_time"
+                                   readonly="1"
+                                   string="Total Heures (réel)"/>
+                            <field name="theoretical_hours"
+                                   widget="float_time"
+                                   readonly="1"
+                                   string="Heures Théo. (calendrier)"/>
+                        </group>
+                        <group>
+                            <field name="hours_diff"
+                                   widget="float_time"
+                                   readonly="1"
+                                   string="Différence"/>
+                            <field name="is_under_hours" invisible="1"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-warning"
+                         attrs="{'invisible': [('is_under_hours', '=', False)]}">
+                        <i class="fa fa-exclamation-triangle"/> Cet employé est en <strong>sous-heures</strong> par rapport au calendrier théorique.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Vue: Synthèse mensuelle (Recherche)
+    ════════════════════════════════════════════════════════════ -->
+    <record id="view_custom_presence_monthly_search" model="ir.ui.view">
+        <field name="name">custom.presence.monthly.search</field>
+        <field name="model">custom.presence.monthly</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher une synthèse">
+                <field name="employee_id" string="Employé"/>
+                <separator/>
+                <filter name="filter_jan"  string="Janvier"    domain="[('month','=',1)]"/>
+                <filter name="filter_feb"  string="Février"    domain="[('month','=',2)]"/>
+                <filter name="filter_mar"  string="Mars"       domain="[('month','=',3)]"/>
+                <filter name="filter_apr"  string="Avril"      domain="[('month','=',4)]"/>
+                <filter name="filter_may"  string="Mai"        domain="[('month','=',5)]"/>
+                <filter name="filter_jun"  string="Juin"       domain="[('month','=',6)]"/>
+                <filter name="filter_jul"  string="Juillet"    domain="[('month','=',7)]"/>
+                <filter name="filter_aug"  string="Août"       domain="[('month','=',8)]"/>
+                <filter name="filter_sep"  string="Septembre"  domain="[('month','=',9)]"/>
+                <filter name="filter_oct"  string="Octobre"    domain="[('month','=',10)]"/>
+                <filter name="filter_nov"  string="Novembre"   domain="[('month','=',11)]"/>
+                <filter name="filter_dec"  string="Décembre"   domain="[('month','=',12)]"/>
+                <separator/>
+                <filter name="filter_2025" string="2025" domain="[('year','=',2025)]"/>
+                <filter name="filter_2026" string="2026" domain="[('year','=',2026)]"/>
+                <filter name="filter_2027" string="2027" domain="[('year','=',2027)]"/>
+                <group expand="0" string="Grouper par">
+                    <filter name="group_employee" string="Employé"
+                            context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_year" string="Année"
+                            context="{'group_by': 'year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Action: Synthèse mensuelle
+    ════════════════════════════════════════════════════════════ -->
+    <record id="action_custom_presence_monthly" model="ir.actions.act_window">
+        <field name="name">Synthèse mensuelle</field>
+        <field name="res_model">custom.presence.monthly</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id"
+               ref="view_custom_presence_monthly_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Aucune synthèse mensuelle.
+            </p>
+            <p>
+                Elle est générée automatiquement lors de l'import CSV.
+            </p>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Menu: Synthèse mensuelle
+    ════════════════════════════════════════════════════════════ -->
+    <menuitem
+        id="menu_custom_presence_monthly"
+        name="Synthèse mensuelle"
+        parent="menu_custom_presences_root"
+        action="action_custom_presence_monthly"
+        sequence="20"/>
+
+</odoo>

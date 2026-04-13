@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Vue: Présences journalières (Liste)
+    ════════════════════════════════════════════════════════════ -->
+    <record id="view_custom_presence_record_list" model="ir.ui.view">
+        <field name="name">custom.presence.record.list</field>
+        <field name="model">custom.presence.record</field>
+        <field name="arch" type="xml">
+            <tree string="Présences journalières" decoration-warning="not check_out"
+                  decoration-muted="worked_hours == 0">
+                <field name="employee_id"/>
+                <field name="check_in"/>
+                <field name="check_out"/>
+                <field name="pause_duration" widget="float_time" string="Pause" optional="show"/>
+                <field name="worked_hours" widget="float_time" string="Heures" optional="show"/>
+                <field name="month" invisible="1"/>
+                <field name="year" invisible="1"/>
+                <field name="month_year_display" invisible="1"/>
+                <field name="imported_from" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Vue: Présences journalières (Formulaire)
+    ════════════════════════════════════════════════════════════ -->
+    <record id="view_custom_presence_record_form" model="ir.ui.view">
+        <field name="name">custom.presence.record.form</field>
+        <field name="model">custom.presence.record</field>
+        <field name="arch" type="xml">
+            <form string="Présence">
+                <sheet>
+                    <group>
+                        <group string="Employé">
+                            <field name="employee_id"/>
+                        </group>
+                        <group string="Pointage" colspan="2">
+                            <field name="check_in"/>
+                            <field name="check_out"/>
+                        </group>
+                    </group>
+                    <group string="Pause" colspan="2">
+                        <group>
+                            <field name="pause_start"/>
+                            <field name="pause_end"/>
+                        </group>
+                        <group>
+                            <field name="pause_duration" widget="float_time" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Période (Auto)">
+                        <group>
+                            <field name="month" readonly="1"/>
+                            <field name="year" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="worked_hours" widget="float_time" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Informations">
+                        <field name="imported_from" readonly="1"/>
+                        <field name="notes"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Vue: Présences journalières (Recherche)
+    ════════════════════════════════════════════════════════════ -->
+    <record id="view_custom_presence_record_search" model="ir.ui.view">
+        <field name="name">custom.presence.record.search</field>
+        <field name="model">custom.presence.record</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher une présence">
+                <field name="employee_id" string="Employé"/>
+                <field name="check_in" string="Date d'entrée"/>
+                <filter name="filter_open"
+                        string="Présences ouvertes"
+                        domain="[('check_out','=',False)]"/>
+                <separator/>
+                <filter name="filter_jan"  string="Janvier"    domain="[('month','=',1)]"/>
+                <filter name="filter_feb"  string="Février"    domain="[('month','=',2)]"/>
+                <filter name="filter_mar"  string="Mars"       domain="[('month','=',3)]"/>
+                <filter name="filter_apr"  string="Avril"      domain="[('month','=',4)]"/>
+                <filter name="filter_may"  string="Mai"        domain="[('month','=',5)]"/>
+                <filter name="filter_jun"  string="Juin"       domain="[('month','=',6)]"/>
+                <filter name="filter_jul"  string="Juillet"    domain="[('month','=',7)]"/>
+                <filter name="filter_aug"  string="Août"       domain="[('month','=',8)]"/>
+                <filter name="filter_sep"  string="Septembre"  domain="[('month','=',9)]"/>
+                <filter name="filter_oct"  string="Octobre"    domain="[('month','=',10)]"/>
+                <filter name="filter_nov"  string="Novembre"   domain="[('month','=',11)]"/>
+                <filter name="filter_dec"  string="Décembre"   domain="[('month','=',12)]"/>
+                <separator/>
+                <filter name="filter_2025" string="2025" domain="[('year','=',2025)]"/>
+                <filter name="filter_2026" string="2026" domain="[('year','=',2026)]"/>
+                <filter name="filter_2027" string="2027" domain="[('year','=',2027)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Action: Présences journalières
+    ════════════════════════════════════════════════════════════ -->
+    <record id="action_custom_presence_record" model="ir.actions.act_window">
+        <field name="name">Présences journalières</field>
+        <field name="res_model">custom.presence.record</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id"
+               ref="view_custom_presence_record_search"/>
+        <field name="context">{'group_by': ['month_year_display']}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Aucune présence enregistrée.
+            </p>
+            <p>
+                Utilisez le bouton <b>Importer CSV</b> pour charger vos données.
+            </p>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Menu: Présences journalières
+    ════════════════════════════════════════════════════════════ -->
+    <menuitem
+        id="menu_custom_presence_record"
+        name="Présences journalières"
+        parent="menu_custom_presences_root"
+        action="action_custom_presence_record"
+        sequence="5"/>
+
+</odoo>

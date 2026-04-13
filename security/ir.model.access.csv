@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_custom_presence_record_manager,custom.presence.record.manager,model_custom_presence_record,hr.group_hr_manager,1,1,1,1
+access_custom_presence_record_user,custom.presence.record.user,model_custom_presence_record,hr.group_hr_user,1,0,0,0
+access_custom_presence_monthly_manager,custom.presence.monthly.manager,model_custom_presence_monthly,hr.group_hr_manager,1,1,1,1
+access_custom_presence_monthly_user,custom.presence.monthly.user,model_custom_presence_monthly,hr.group_hr_user,1,0,0,0
+access_custom_presence_import_wizard_manager,custom.presence.import.wizard.manager,model_custom_presence_import_wizard,hr.group_hr_manager,1,1,1,1
+access_employee_calendar_wizard_manager,employee.calendar.wizard.manager,model_employee_calendar_wizard,hr.group_hr_manager,1,1,1,1
+access_employee_calendar_wizard_user,employee.calendar.wizard.user,model_employee_calendar_wizard,hr.group_hr_user,1,1,1,1

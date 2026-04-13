@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Vue: Calendrier annuel par employé
+    ════════════════════════════════════════════════════════════ -->
+    <record id="view_custom_presence_record_calendar_employee" model="ir.ui.view">
+        <field name="name">custom.presence.record.calendar.employee</field>
+        <field name="model">custom.presence.record</field>
+        <field name="arch" type="xml">
+            <calendar string="Calendrier annuel - Présences"
+                      date_start="check_in"
+                      hide_time="true"
+                      mode="year"
+                      color="employee_id">
+                <field name="employee_id" string="Employé"/>
+                <field name="worked_hours" string="Heures"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Action: Calendrier annuel
+    ════════════════════════════════════════════════════════════ -->
+    <record id="action_custom_presence_record_employee_calendar" model="ir.actions.act_window">
+        <field name="name">Calendrier annuel par employé</field>
+        <field name="res_model">custom.presence.record</field>
+        <field name="view_mode">calendar</field>
+        <field name="view_id" ref="view_custom_presence_record_calendar_employee"/>
+        <field name="search_view_id"
+               ref="view_custom_presence_record_search"/>
+        <field name="context">{'group_by': 'employee_id'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tapez le nom d'un employé dans la barre de recherche pour voir son calendrier annuel.
+            </p>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Menu: Calendrier annuel
+    ════════════════════════════════════════════════════════════ -->
+    <menuitem
+        id="menu_custom_presence_record_employee_calendar"
+        name="Calendrier annuel"
+        parent="menu_custom_presences_root"
+        action="action_employee_calendar_wizard"
+        sequence="15"/>
+
+</odoo>
