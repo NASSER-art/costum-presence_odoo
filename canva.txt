@@ -1,0 +1,39 @@
+Cinematic 60-second tech explainer video for Odoo 16 Custom Presences module, dark navy background with neon cyan + orange accents, 4K resolution, 24fps slow-motion (ralenti) inserts on every pipeline step, smooth Odoo 16 UI zooms, native Odoo 16 form/wizard styling, ambient electronic Odoo-style soundtrack, French labels matching module code.
+
+Scene 1 – Odoo 16 Dashboard & Wizard Open (0–8s) [Ralenti]:
+Odoo 16 main dashboard, user clicks "Custom Presences" menu → opens "Import CSV" wizard (custom.presence.import.wizard popup). Slow-motion: Wizard form fields appear one by one: csv_file binary upload zone, delimiter dropdown (default: Tabulation), encoding dropdown (default: UTF-8 BOM), "Mettre à jour synthèses" checkbox (checked by default), "Importer" button glows.
+
+Scene 2 – CSV Upload & Config (8–15s) [Ralenti]:
+User drags "presences_2026-05.csv" into upload zone, slow-mo file icon animation with neon glow. Slow-mo: User confirms delimiter: \t (tab), encoding: utf-8-sig. Slow-mo finger press on "Importer" button with ripple effect, triggers action_import() method.
+
+Scene 3 – Decode & Column Detection (15–25s) [Ralenti]:
+base64.b64decode() animation: raw binary bytes stream line-by-line, decode to UTF-8 text, raw CSV content floats in a code editor. Slow-mo: csv.DictReader parses rows, sample row: "180 | Dabbebi Mouna | 02/05/2026 | 7:38 | 16:18". normaliser_colonne() animates: strips BOM (\ufeff), lowercases, cleans headers. detecter_colonnes() maps: Matricule→matricule, Nom→nom, Date→date, Entrée→time_in, Sortie→time_out. Mapping table glows green when all required columns validated.
+
+Scene 4 – Row Processing & Anomaly Detection (25–42s) [Ralenti per validation step]:
+Each CSV row flows through a glass pipeline, slow-mo for every check:
+- Matricule 180 → hr.employee.browse(180), employee record pops with name/ID, green checkmark (valid)
+- Matricule 999 → employee not found, red "Employé introuvable" alert, skipped_no_employee counter increments
+- Date 02/05/2026 → parser_date_seule() tries DD/MM/YYYY format, valid date object appears
+- Date "32/05/2026" → parser fails, red "Date invalide" alert, skipped_invalid_date counter increments
+- Time 7:38 → parser_heure() normalizes to 07:38, datetime.combine() creates check_in datetime
+- Time "25:00" → parser fails, red "Heure entrée invalide" alert
+- Duplicate check: search custom.presence.record for (employee_id=180, check_in=02/05/2026 07:38), existing record found, "Doublon détecté" warning, skipped_duplicate counter increments
+- Missing sortie time → "Présence ouverte" orange flag, open_presences counter increments
+Real-time stats dashboard animates: Créés (green), Doublons (gray), Employés introuvables (red), Dates invalides (red), Présences ouvertes (orange).
+
+Scene 5 – Record Storage & Computation (42–50s) [Ralenti]:
+Valid rows sink into custom.presence.record Odoo 16 model, 3D database table visualization. Slow-mo: Each record auto-computes:
+- check_in/check_out stored as datetime
+- pause_duration = (pause_end - pause_start).total_seconds() / 3600
+- worked_hours = (check_out - check_in).total_seconds() / 3600 - pause_duration
+- month/year auto-populated from check_in via _compute_month_year()
+Slow-mo: SQL unique constraint (employee_id + check_in) glows to show duplicate prevention.
+
+Scene 6 – Monthly Synthesis Update (50–55s) [Ralenti]:
+custom.presence.monthly model aggregates records per employee per month. Slow-mo: _update_or_create() triggers, animated bars for total_hours, theoretical_hours, hours_diff (over/under), avg_hours_per_day. Slow-mo: _trigger_monthly_recalc() invalidates stored fields for updated monthly records.
+
+Scene 7 – HTML Report & Outro (55–60s) [Ralenti]:
+build_result_html() renders import report directly in wizard form: green/orange header with period label, stat cards (Créés/Doublons/Errors), red-bordered error list for anomalies. Slow-mo: User views full report, clicks "Nouvel import" (action_reset).
+Final recap overlay (slow-mo): 1. Upload CSV → 2. Decode & Detect Columns → 3. Validate Rows & Flag Anomalies → 4. Store Daily Records → 5. Aggregate Monthly Synthesis → 6. Generate Import Report. Odoo 16 Custom Presences dashboard fades in, then to black.
+
+Use Odoo 16 native UI elements (form views, wizard popups, list views, stat cards), exact model/field names from code, French labels, soft neon glow on interactive elements, cinematic depth of field.

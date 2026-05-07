@@ -5,7 +5,7 @@ from odoo.exceptions import UserError
 from datetime import datetime
 
 
-class EmployeeCalendarWizard(models.TransientModel):
+class CalendrierEmploye(models.TransientModel):
     _name = 'employee.calendar.wizard'
     _description = 'Wizard pour voir le calendrier annuel d\'un employé'
 
@@ -13,27 +13,30 @@ class EmployeeCalendarWizard(models.TransientModel):
         comodel_name='hr.employee',
         string='Employé',
         required=True,
+        help='Sélectionner l\'employé pour voir son calendrier',
     )
     
     year = fields.Selection(
         selection=lambda self: self._get_year_selection(),
         string='Année',
         required=True,
-        default=lambda self: str(datetime.now().year)
+        default=lambda self: str(datetime.now().year),
+        help='Année pour laquelle afficher le calendrier',
     )
 
     def _get_year_selection(self):
         """Génère la liste des années disponibles"""
         current_year = datetime.now().year
-        years = [(str(y), str(y)) for y in range(current_year - 5, current_year + 8)]
+        years = [(str(y), str(y)) for y in range(current_year - 30, current_year + 30)]
         return years
 
     def action_view_calendar(self):
         """Ouvre le calendrier filtré pour l'employé sélectionné"""
         self.ensure_one()
         
-        # Date de démarrage : 1er janvier de l'année sélectionnée
-        start_date = f'{self.year}-01-01'
+        
+        now = datetime.now()
+        start_date = f"{self.year}-{now.month:02d}-{now.day:02d}"
 
         return {
             'name': f'Calendrier de {self.employee_id.name} - {self.year}',

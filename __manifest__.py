@@ -20,16 +20,19 @@ Module indépendant de gestion des présences RH :
     'external_dependencies': {},
     'data': [
         'security/ir.model.access.csv',
-        'views/menu_root.xml',
-        'views/presence_views.xml',
-        'views/menu_presence_daily.xml',
-        'views/menu_calendar.xml',
-        'views/menu_synthesis.xml',
-        'views/menu_import.xml',
-        'views/wizard_views.xml',
+        'views/menu_principal.xml',
+        'views/importation_vues.xml',    # Load first (contains action definitions)
+        'views/pointage_vues.xml',
+        'views/synthese_vues.xml',
+        'views/calendrier_vues.xml',    # Load after importation_vues
     ],
     'installable': True,
     'auto_install': False,
     'application': True,
     'license': 'LGPL-3',
+    'assets': {
+        'web.assets_backend': [
+            'custom_presences/static/src/css/import_wizard.css',
+        ],
+    },
 }

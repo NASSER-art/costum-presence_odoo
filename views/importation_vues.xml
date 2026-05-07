@@ -11,46 +11,55 @@
                         <h2>Import de présences — Fichier CSV</h2>
                     </div>
 
-                    <group string="Fichier CSV">
-                        <field name="csv_file"
-                               filename="csv_filename"
-                               widget="binary"
-                               required="1"/>
-                        <field name="csv_filename" invisible="1"/>
-                    </group>
+                    <!-- ─── Formulaire d'upload (masqué après import) ────── -->
+                    <div attrs="{'invisible': [('import_result_html', '!=', False)]}">
 
-                    <group string="Options de lecture">
-                        <group>
-                            <field name="delimiter"/>
-                            <field name="encoding"/>
+                        <group string="Fichier CSV">
+                            <field name="csv_file"
+                                   filename="csv_filename"
+                                   widget="binary"
+                                   options="{'accept': '.csv'}"
+                                   required="1"/>
+                            <field name="csv_filename" invisible="1"/>
                         </group>
-                        <group>
-                            <field name="month"/>
-                            <field name="year"/>
+
+                        <group string="Options de lecture">
+                            <group>
+                                <field name="delimiter"/>
+                                <field name="encoding"/>
+                            </group>
+                            <group/>
                         </group>
-                    </group>
 
-                    <group string="Comportement">
-                        <field name="skip_existing"/>
-                        <field name="update_monthly"/>
-                    </group>
+                        <group string="Comportement">
+                            <field name="update_monthly"/>
+                        </group>
 
-                    <div class="alert alert-info" role="alert">
-                        <strong>Formats de date acceptés :</strong><br/>
-                        <code>2026-02-25 03:30:46</code> (ISO) | <code>25.02.2026 03:30:46</code> (EU) | <code>25/02/2026 03:30:46</code> (FR)
-                        <br/><br/>
-                        <strong>Colonnes CSV attendues :</strong><br/>
-                        <code>Nom Employé</code>, <code>Date entrée</code>, <code>Date sortie</code>
-                        (insensible à la casse, délimiteur configurable)
                     </div>
+
+                    <!-- ─── Champs cachés (toujours en mémoire) ─────────── -->
+
+
+                    <!-- ─── Rapport de résultat (après import) ───────────── -->
+                    <div attrs="{'invisible': [('import_result_html', '=', False)]}">
+                        <field name="import_result_html" widget="html" nolabel="1"/>
+                    </div>
+
                 </sheet>
                 <footer>
                     <button name="action_import"
                             type="object"
                             string="Importer"
-                            class="btn-primary"
+                            class="btn-primary cp-btn-import"
+                            attrs="{'invisible': [('import_result_html', '!=', False)]}"
                             data-hotkey="v"/>
-                    <button string="Annuler"
+                    <button name="action_reset"
+                            type="object"
+                            string="Nouvel import"
+                            class="btn-secondary"
+                            attrs="{'invisible': [('import_result_html', '=', False)]}"
+                            data-hotkey="r"/>
+                    <button string="Fermer"
                             class="btn-secondary"
                             special="cancel"
                             data-hotkey="z"/>
@@ -66,14 +75,6 @@
         <field name="view_mode">form</field>
         <field name="target">new</field>
     </record>
-
-    <!-- Menu d'import sous Custom Présences -->
-    <menuitem
-        id="menu_custom_presence_import"
-        name="Importer CSV"
-        parent="custom_presences.menu_custom_presences_root"
-        action="action_custom_presence_import_wizard"
-        sequence="5"/>
 
     <!-- Wizard pour sélectionner un employé et voir son calendrier annuel -->
     <record id="view_employee_calendar_wizard_form" model="ir.ui.view">
@@ -97,9 +98,7 @@
                         </group>
                     </group>
 
-                    <div class="alert alert-info" role="alert">
-                        <strong>Sélectionnez un employé et une année</strong> pour voir tous ses jours de présence dans une vue calendrier mensuelle.
-                    </div>
+                  
                 </sheet>
                 <footer>
                     <button name="action_view_calendar"
@@ -123,5 +122,13 @@
         <field name="view_mode">form</field>
         <field name="target">new</field>
     </record>
+
+    <!-- Menu: Importer des présences -->
+    <menuitem
+        id="menu_custom_presence_import"
+        name="Importer des présences"
+        parent="menu_custom_presences_root"
+        action="action_custom_presence_import_wizard"
+        sequence="10"/>
 
 </odoo>

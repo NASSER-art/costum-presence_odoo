@@ -44,7 +44,7 @@
         id="menu_custom_presence_record_employee_calendar"
         name="Calendrier annuel"
         parent="menu_custom_presences_root"
-        action="action_employee_calendar_wizard"
+        action="custom_presences.action_employee_calendar_wizard"
         sequence="15"/>
 
 </odoo>

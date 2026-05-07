@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  
+    <record id="view_custom_presence_monthly_list" model="ir.ui.view">
+        <field name="name">custom.presence.monthly.list</field>
+        <field name="model">custom.presence.monthly</field>
+        <field name="arch" type="xml">
+            <tree string="Synthèse mensuelle" 
+                  create="false" 
+                  duplicate="false"
+                  decoration-danger="is_under_hours"
+                  decoration-info="hours_diff &gt; 0 and not is_under_hours"
+                  decoration-success="hours_diff == 0">
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="month_name" string="Période"/>
+                <field name="record_count" string="Pointages"/>
+                <field name="total_days" string="Jours"/>
+                <field name="total_hours" widget="float_time" string="H. Réelles"/>
+                <field name="theoretical_hours" widget="float_time" string="H. Théo"/>
+                <field name="hours_diff" widget="float_time" string="Écart" optional="show"/>
+                <field name="hours_percent" string="Taux %" widget="progressbar" optional="show"/>
+                <field name="state" widget="badge" 
+                       decoration-danger="state == 'sous_heures'"
+                       decoration-info="state == 'surtemps'"
+                       decoration-success="state == 'normal'"/>
+                <field name="is_under_hours" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Vue: Synthèse mensuelle (Formulaire)
+    ════════════════════════════════════════════════════════════ -->
+    <record id="view_custom_presence_monthly_form" model="ir.ui.view">
+        <field name="name">custom.presence.monthly.form</field>
+        <field name="model">custom.presence.monthly</field>
+        <field name="arch" type="xml">
+            <form string="Synthèse mensuelle" create="false">
+                <header>
+                    <field name="state" widget="statusbar" 
+                           statusbar_visible="sous_heures,normal,surtemps"
+                           options="{'clickable': False}"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="display_name"/></h1>
+                    </div>
+                    
+                    <!-- Groupe: Employé et Période -->
+                    <group>
+                        <group string="Employé et Période">
+                            <field name="employee_id" readonly="1" widget="many2one_avatar_employee"/>
+                            <field name="month_name" readonly="1" string="Période"/>
+                            <field name="month" readonly="1" string="Mois (n°)"/>
+                            <field name="year" readonly="1" string="Année"/>
+                            <field name="is_under_hours" invisible="1"/>
+                        </group>
+                        
+                        <group string="Planning de travail">
+                            <field name="resource_calendar_id" readonly="1" string="Calendrier/Régime"/>
+                        </group>
+                    </group>
+                    
+                    <!-- Section: Analyse des heures -->
+                    <group string="Analyse des Heures de Travail" col="4">
+                        <group col="2">
+                            <label for="record_count" string="Nombre de pointages"/>
+                            <div>
+                                <field name="record_count" readonly="1" class="oe_stat_text"/>
+                            </div>
+                            
+                            <label for="total_days" string="Jours travaillés"/>
+                            <div>
+                                <field name="total_days" readonly="1" class="oe_stat_text"/>
+                            </div>
+                        </group>
+                        
+                        <group col="2">
+                            <label for="avg_hours_per_day" string="Heures moyennes/jour"/>
+                            <div>
+                                <field name="avg_hours_per_day" widget="float_time" readonly="1" class="oe_stat_text"/>
+                            </div>
+                            
+                            <label for="hours_percent" string="Taux de réalisation"/>
+                            <div>
+                                <field name="hours_percent" widget="progressbar" readonly="1" 
+                                       title="(Réel / Théorique) %" 
+                                       decoration-success="hours_percent == 100"/>
+                            </div>
+                        </group>
+                    </group>
+                    
+                    <!-- Section: Comparaison Réel vs Théorique -->
+                    <group string="Comparaison: Réel vs Théorique" col="4">
+                        <group col="2">
+                            <label for="total_hours" string="Heures réelles"/>
+                            <div>
+                                <field name="total_hours" widget="float_time" readonly="1" 
+                                       class="oe_stat_text" 
+                                       style="font-size: 16px; font-weight: bold;"/>
+                            </div>
+                        </group>
+                        
+                        <group col="2">
+                            <label for="theoretical_hours" string="Heures théoriques"/>
+                            <div>
+                                <field name="theoretical_hours" widget="float_time" readonly="1" 
+                                       class="oe_stat_text" 
+                                       style="font-size: 16px; font-weight: bold;"/>
+                            </div>
+                        </group>
+                        
+                        <group col="2">
+                            <label for="hours_diff" string="Écart (Réel - Théo)"/>
+                            <div>
+                                <field name="hours_diff" widget="float_time" readonly="1" 
+                                       class="oe_stat_text"
+                                       decoration-danger="is_under_hours"
+                                       decoration-info="hours_diff &gt; 0"/>
+                            </div>
+                        </group>
+                        
+                    </group>
+                    
+                    <!-- Notebook: Détails des pointages journaliers -->
+                    <notebook>
+                        <page string="Pointages Journaliers" name="page_pointages">
+                            <field name="presence_record_ids" readonly="1">
+                                <tree string="Pointages du mois" 
+                                      editable="bottom"
+                                      decoration-warning="not check_out"
+                                      decoration-muted="worked_hours == 0">
+                                    <field name="check_in"/>
+                                    <field name="check_out"/>
+                                    <field name="pause_duration_display" string="Pause"/>
+                                    <field name="worked_hours_display" string="Heures"/>
+                                    <field name="pause_duration" widget="float_time" sum="Total pause" optional="hide"/>
+                                    <field name="worked_hours" widget="float_time" sum="Total heures"/>
+                                </tree>
+                            </field>
+                        </page>
+                        
+                        
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Vue: Synthèse mensuelle (Recherche)
+    ════════════════════════════════════════════════════════════ -->
+    <record id="view_custom_presence_monthly_search" model="ir.ui.view">
+        <field name="name">custom.presence.monthly.search</field>
+        <field name="model">custom.presence.monthly</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher une synthèse">
+                <field name="employee_id" string="Employé"/>
+                <field name="month_name" string="Période"/>
+                
+                <filter name="filter_sous_heures"
+                        string="Sous-effectif"
+                        domain="[('is_under_hours','=',True)]"/>
+                <filter name="filter_surtemps"
+                        string="Surtemps"
+                        domain="[('hours_diff','&gt;',0), ('is_under_hours','=',False)]"/>
+                <filter name="filter_normal"
+                        string="Conforme"
+                        domain="[('hours_diff','=',0)]"/>
+                
+                <separator/>
+                
+                <filter name="filter_this_month"
+                        string="Mois en cours"
+                        domain="[('month','=', context_today.month), ('year','=', context_today.year)]"/>
+               
+                <separator/>
+                
+                <filter name="filter_jan"  string="Janvier"    domain="[('month','=',1)]"/>
+                <filter name="filter_feb"  string="Février"    domain="[('month','=',2)]"/>
+                <filter name="filter_mar"  string="Mars"       domain="[('month','=',3)]"/>
+                <filter name="filter_apr"  string="Avril"      domain="[('month','=',4)]"/>
+                <filter name="filter_may"  string="Mai"        domain="[('month','=',5)]"/>
+                <filter name="filter_jun"  string="Juin"       domain="[('month','=',6)]"/>
+                <filter name="filter_jul"  string="Juillet"    domain="[('month','=',7)]"/>
+                <filter name="filter_aug"  string="Août"       domain="[('month','=',8)]"/>
+                <filter name="filter_sep"  string="Septembre"  domain="[('month','=',9)]"/>
+                <filter name="filter_oct"  string="Octobre"    domain="[('month','=',10)]"/>
+                <filter name="filter_nov"  string="Novembre"   domain="[('month','=',11)]"/>
+                <filter name="filter_dec"  string="Décembre"   domain="[('month','=',12)]"/>
+                
+                <separator/>
+                
+                <filter name="filter_2024" string="2024" domain="[('year','=',2024)]"/>
+                <filter name="filter_2025" string="2025" domain="[('year','=',2025)]"/>
+                <filter name="filter_2026" string="2026" domain="[('year','=',2026)]"/>
+                <filter name="filter_2027" string="2027" domain="[('year','=',2027)]"/>
+                
+                <separator/>
+                
+                <group expand="0" string="Grouper par">
+                    <filter name="group_employee" string="Employé" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_month" string="Période" context="{'group_by': 'month_name'}"/>
+                    <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Action: Synthèse mensuelle
+    ════════════════════════════════════════════════════════════ -->
+    <record id="action_custom_presence_monthly" model="ir.actions.act_window">
+        <field name="name">Synthèse mensuelle</field>
+        <field name="res_model">custom.presence.monthly</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_custom_presence_monthly_search"/>
+        <field name="context">{
+            'search_default_filter_this_month': 1,
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Aucune synthèse mensuelle trouvée.
+            </p>
+            <p>
+                Les synthèses mensuelles sont générées automatiquement lors de l'import CSV des présences.
+            </p>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Menu: Synthèse mensuelle
+    ════════════════════════════════════════════════════════════ -->
+    <menuitem
+        id="menu_custom_presence_monthly"
+        name="Synthèse mensuelle"
+        parent="menu_custom_presences_root"
+        action="action_custom_presence_monthly"
+        sequence="20"/>
+
+</odoo>
